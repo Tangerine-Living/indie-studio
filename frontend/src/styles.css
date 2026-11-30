@@ -1,0 +1,283 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-canvas: #0b0f14;
+  --color-panel: #111821;
+  --color-panel-2: #17212c;
+  --color-panel-3: #1d2936;
+  --color-line: #273444;
+  --color-line-soft: #1d2835;
+  --color-ink: #e8eef5;
+  --color-muted: #8b99ab;
+  --color-faint: #5f6d7e;
+  --color-accent: #f2b84b;
+  --color-accent-soft: #3a2d13;
+  --color-green: #6ee7a8;
+  --color-blue: #6ec6e8;
+  /* 语义色：各处界面按用途取名，不再硬编码十六进制。
+     缺少这两个令牌时 `text-danger` / `text-amber` 不会生成任何样式，
+     警告与危险提示会静默退回正文色。 */
+  --color-danger: #f87171;
+  --color-amber: #e9b657;
+  --font-sans: 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'PingFang SC',
+    system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Consolas', 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #app,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background: rgba(242, 184, 75, 0.26);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2a3747;
+    border: 2px solid #0b0f14;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .pb-card {
+    @apply rounded-xl border border-line bg-panel;
+  }
+
+  /* 对话框与浮动面板使用的实心抬升表面。没有它，
+     下方内容会透出来，两套布局叠在一起。 */
+  .pb-panel {
+    @apply rounded-xl border border-line bg-panel shadow-2xl shadow-black/50;
+  }
+
+  .pb-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-panel-2 px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-panel-3 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .pb-btn-primary {
+    @apply border-accent/40 bg-accent text-[#1a1205] hover:bg-[#ffc95e];
+  }
+
+  .pb-btn-ghost {
+    @apply border-transparent bg-transparent hover:bg-panel-2;
+  }
+
+  .pb-btn-danger {
+    @apply border-danger/30 bg-danger/10 text-danger hover:bg-danger/20;
+  }
+
+  .pb-input {
+    @apply w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink outline-none transition placeholder:text-faint focus:border-accent/60 focus:ring-2 focus:ring-accent/15;
+  }
+
+  .pb-label {
+    @apply text-xs font-medium tracking-wide text-muted;
+  }
+
+  .pb-chip {
+    @apply inline-flex items-center gap-1 rounded-md border border-line bg-panel-2 px-2 py-1 text-[11px] font-medium text-muted;
+  }
+
+  .pb-nav {
+    @apply flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-muted transition-colors hover:bg-panel-2 hover:text-ink;
+  }
+
+  .pb-nav-active {
+    @apply bg-accent-soft text-accent;
+  }
+
+  .pb-icon-btn {
+    @apply inline-flex size-9 items-center justify-center rounded-lg border border-line bg-panel-2 text-muted transition hover:bg-panel-3 hover:text-ink;
+  }
+
+  .pb-kbd {
+    @apply rounded border border-line bg-panel-2 px-1.5 py-0.5 font-mono text-[10px] text-muted;
+  }
+
+  /* ---- 编辑界面共用原语 ------------------------------------------
+     像素编辑、像素化、局部重绘、地图与地图拼接都用同一套：
+     同高的工具条、同一分段控件、同一个“当前工具”高亮。 */
+
+  /* 编辑界面的顶栏/工具条：统一 44px 高，各页不再各写 h-11 / h-12 / py-2。 */
+  .pb-editor-bar {
+    @apply flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel/60 px-2.5;
+  }
+
+  /* 编辑界面的底部状态行：与顶栏同色，左右各留同样的内边距。 */
+  .pb-editor-status {
+    @apply flex h-7 shrink-0 items-center gap-3 border-t border-line bg-panel/70 px-3 font-mono text-[10px] text-faint;
+  }
+
+  /* 当前工具/当前选项的高亮。地图与像素编辑器此前各写一份
+     `!border-accent/60 !bg-accent/15`，改一处会漏另一处。 */
+  .pb-tool-active {
+    @apply !border-accent/60 !bg-accent/15 !text-accent;
+  }
+
+  /* 分段控件：页签、工具组、对比底、对齐方式共用。 */
+  .pb-segmented {
+    @apply flex shrink-0 items-center gap-0.5 rounded-lg border border-line bg-panel-2/60 p-0.5;
+  }
+
+  .pb-segmented-item {
+    @apply rounded-md px-2 py-1 text-[11px] text-muted transition-colors hover:text-ink;
+  }
+
+  .pb-segmented-item-active {
+    @apply bg-panel-3 text-ink;
+  }
+
+  /* 只有图标的段：视图切换（网格/列表、看板/列表）共用。 */
+  .pb-segmented-icon {
+    @apply grid size-8 place-items-center;
+  }
+
+  /* ---- 列表页共用结构 -------------------------------------------
+     素材库、生成台、设定、数值表、任务、导出此前各写一遍标题行，
+     字号、间距与主按钮高度都不完全一致。 */
+
+  .pb-page-title {
+    @apply text-lg font-semibold tracking-tight text-ink;
+  }
+
+  .pb-page-meta {
+    @apply font-mono text-[11px] text-faint;
+  }
+
+  /* 页面级主/次操作按钮：与列表页的 36px 控件行同高。 */
+  .pb-page-action {
+    @apply h-9 px-3 py-0 text-xs;
+  }
+
+  /* 表单字段的统一尺寸：设置页此前混用默认 38px、h-7、h-8 与 11px 字号。 */
+  .pb-input-sm {
+    @apply h-8 px-2.5 py-1 text-xs;
+  }
+
+  /* 侧栏属性面板里的紧凑字段：地图与像素编辑共用 28px 高。 */
+  .pb-input-xs {
+    @apply h-7 px-2 py-0 text-[11px];
+  }
+
+  /* 设置页的开关行：整行可点，标签在左、控件在右。 */
+  .pb-toggle-row {
+    @apply flex items-center justify-between gap-3 rounded-lg border border-line bg-panel-2/40 px-3 py-2.5 text-[11px] text-muted;
+  }
+
+  /* 属性面板里的开关按钮：与像素编辑的「邻近填充」同一形态。 */
+  .pb-toggle {
+    @apply flex h-7 w-full items-center justify-between gap-2 rounded-md border border-line bg-panel-2/40 px-2 text-[10px] text-muted transition-colors hover:text-ink;
+  }
+
+  .pb-toggle-active {
+    @apply border-accent/50 bg-accent/10 text-accent;
+  }
+
+  /* 属性面板里的“标签 + 控件”行：标签列定宽，控件才对得齐。 */
+  .pb-field {
+    @apply flex items-center gap-2;
+  }
+
+  .pb-field-label {
+    @apply w-12 shrink-0 text-[10px] text-faint;
+  }
+
+  /* 设置页里嵌入的只读说明/统计块。 */
+  .pb-note-box {
+    @apply rounded-lg border border-line-soft bg-canvas/50 px-2.5 py-2 text-[10px] leading-relaxed text-faint;
+  }
+
+  /* 透明画面的棋盘格。色调偏浅：它所衬托的画面
+     偏浅，深色平面填充会被读成绘制好的背景，而不是
+     空像素。 */
+  .transparency {
+    background-color: #f7f9fb;
+    background-image: repeating-conic-gradient(#f7f9fb 0% 25%, #e3e8ee 0% 50%);
+    background-size: 16px 16px;
+  }
+
+  /* 深色画布用的透明棋盘格：不抢画面颜色，又能区分“空”与“画过的底色”。 */
+  .transparency-dark {
+    background-color: #121922;
+    background-image: repeating-conic-gradient(#121922 0% 25%, #18212c 0% 50%);
+    background-size: 16px 16px;
+  }
+
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
+  .pb-grid-bg {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .pb-fade-in {
+    animation: pb-fade-in 0.18s ease-out both;
+  }
+}
+
+@keyframes pb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/*
+ * 按选项文本确定尺寸。固定的工具宽度用于裁剪
+ * 原生箭头下的中文标签（如 稳定版、ComfyUI（本地））。
+ * 这些规则不入层，因此优先于 Tailwind 的宽度工具类。
+ */
+select.pb-input {
+  width: auto;
+  min-width: 5.5rem;
+  max-width: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 1.6rem;
+  text-align: left;
+  line-height: 1.2;
+}
+
+select.pb-input.w-full {
+  width: 100%;
+}
